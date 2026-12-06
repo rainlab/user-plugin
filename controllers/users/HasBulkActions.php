@@ -1,5 +1,6 @@
 <?php namespace RainLab\User\Controllers\Users;
 
+use Db;
 use Flash;
 use RainLab\User\Models\User;
 use RainLab\User\Models\UserLog;
@@ -20,8 +21,10 @@ trait HasBulkActions
             foreach ($checkedIds as $objectId) {
                 try {
                     if ($object = User::withTrashed()->find($objectId)) {
-                        UserLog::createSystemRecord($object->getKey(), UserLog::TYPE_ADMIN_DELETE);
-                        $object->smartDelete();
+                        Db::transaction(function() use ($object) {
+                            UserLog::createSystemRecord($object->getKey(), UserLog::TYPE_ADMIN_DELETE);
+                            $object->smartDelete();
+                        });
                     }
                 }
                 catch (Exception $ex) {
@@ -190,7 +193,9 @@ trait HasBulkActions
             }
 
             if ($mergedUser = User::withTrashed()->find($userId)) {
-                $leadingUser->mergeUser($mergedUser);
+                Db::transaction(function() use ($leadingUser, $mergedUser) {
+                    $leadingUser->mergeUser($mergedUser);
+                });
             }
         }
 

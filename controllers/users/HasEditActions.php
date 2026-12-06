@@ -1,5 +1,6 @@
 <?php namespace RainLab\User\Controllers\Users;
 
+use Db;
 use Url;
 use Auth;
 use Site;
@@ -179,9 +180,11 @@ trait HasEditActions
     {
         $model = $this->formFindModelObject($recordId);
 
-        UserLog::createSystemRecord($model->getKey(), UserLog::TYPE_ADMIN_DELETE);
+        Db::transaction(function() use ($model) {
+            UserLog::createSystemRecord($model->getKey(), UserLog::TYPE_ADMIN_DELETE);
 
-        $model->smartDelete();
+            $model->smartDelete();
+        });
 
         Flash::success(__("Deleted the selected users"));
 

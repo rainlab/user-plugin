@@ -1,5 +1,6 @@
 <?php namespace RainLab\User\Classes\ActionManager;
 
+use Db;
 use Auth;
 use Request;
 use RainLab\User\Models\User;
@@ -46,10 +47,12 @@ trait ActionDeleteUser
      */
     protected function deleteUserRecord(User $user)
     {
-        UserLog::createRecord($user->getKey(), UserLog::TYPE_SELF_DELETE, [
-            'user_full_name' => $user->full_name,
-        ]);
+        Db::transaction(function() use ($user) {
+            UserLog::createRecord($user->getKey(), UserLog::TYPE_SELF_DELETE, [
+                'user_full_name' => $user->full_name,
+            ]);
 
-        $user->smartDelete();
+            $user->smartDelete();
+        });
     }
 }
