@@ -37,6 +37,7 @@ use October\Rain\Auth\AuthException;
  * @property \Illuminate\Support\Carbon $banned_at
  * @property \Illuminate\Support\Carbon $activated_at
  * @property \Illuminate\Support\Carbon $two_factor_confirmed_at
+ * @property \Illuminate\Support\Carbon $anonymized_at
  * @property \Illuminate\Support\Carbon $deleted_at
  * @property \Illuminate\Support\Carbon $updated_at
  * @property \Illuminate\Support\Carbon $created_at
@@ -49,6 +50,7 @@ class User extends Model implements Authenticatable, CanResetPassword
     use \RainLab\User\Models\User\HasTwoFactor;
     use \RainLab\User\Models\User\HasPersistCode;
     use \RainLab\User\Models\User\HasPasswordReset;
+    use \RainLab\User\Models\User\HasAnonymization;
     use \RainLab\User\Models\User\HasAuthenticatable;
     use \RainLab\User\Models\User\HasEmailVerification;
     use \RainLab\User\Models\User\HasModelAttributes;
@@ -85,6 +87,7 @@ class User extends Model implements Authenticatable, CanResetPassword
         'created_at',
         'updated_at',
         'activated_at',
+        'anonymized_at',
         'two_factor_confirmed_at',
     ];
 

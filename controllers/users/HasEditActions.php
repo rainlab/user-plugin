@@ -86,6 +86,26 @@ trait HasEditActions
     }
 
     /**
+     * preview_onAnonymizeUser removes a user's personal details but keeps the account
+     */
+    public function preview_onAnonymizeUser($recordId = null)
+    {
+        $model = $this->formFindModelObject($recordId);
+
+        Db::transaction(function() use ($model) {
+            $model->anonymize();
+
+            UserLog::createSystemRecord($model->getKey(), UserLog::TYPE_ADMIN_ANONYMIZE);
+        });
+
+        Flash::success(__("User has been anonymized"));
+
+        if ($redirect = $this->makeRedirect('update-close', $model)) {
+            return $redirect;
+        }
+    }
+
+    /**
      * Display the convert to registered user popup
      */
     public function preview_onLoadConvertGuestForm($recordId)

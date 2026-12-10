@@ -52,3 +52,6 @@ v3.7.2: Fixes sign out after login and password reset after logging out other de
 v3.8.0:
     - Restores recording of IP addresses on registration and sign in
     - migrate_v3_8_0.php
+v3.9.0:
+    - Adds feature to Anonymize Users, keeping their records
+    - migrate_v3_9_0.php

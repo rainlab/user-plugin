@@ -55,6 +55,10 @@
             <?= Ui::ajaxButton("Delete", 'onDelete')->icon('icon-delete')->outline()->danger()
                 ->confirmMessage("Are you sure?") ?>
         <?php endif ?>
+
+        <?php if (!$formModel->trashed() && !$formModel->isAnonymized()): ?>
+            <?= $this->makePartial('anonymize_button') ?>
+        <?php endif ?>
         <?=
             /**
              * @event rainlab.user.view.extendPreviewToolbar
@@ -77,7 +81,9 @@
     </div>
 </div>
 
-<?php if ($formModel->is_guest): ?>
+<?php if ($formModel->isAnonymized()): ?>
+    <?= $this->makePartial('hint_anonymized') ?>
+<?php elseif ($formModel->is_guest): ?>
     <?= $this->makePartial('hint_guest') ?>
 <?php elseif ($formModel->is_banned): ?>
     <?= $this->makePartial('hint_banned') ?>

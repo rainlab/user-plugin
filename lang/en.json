@@ -211,5 +211,13 @@
   "User awaiting approval!": "User awaiting approval!",
   "This user has not been approved by an administrator.": "This user has not been approved by an administrator.",
   "Do you really want to approve this user?": "Do you really want to approve this user?",
-  "Approve this user manually": "Approve this user manually"
+  "Approve this user manually": "Approve this user manually",
+  "Anonymize": "Anonymize",
+  "Anonymized by Admin": "Anonymized by Admin",
+  ":name anonymized :user": ":name anonymized :user",
+  "User has been anonymized": "User has been anonymized",
+  "This user has already been anonymized.": "This user has already been anonymized.",
+  "This user's personal details were removed by an administrator. The account is kept for its records and can't be used to sign in.": "This user's personal details were removed by an administrator. The account is kept for its records and can't be used to sign in.",
+  "Anonymize this user? Their email, password, two-factor, IP addresses and avatar are removed, along with their :details. Everything else on the account is kept. This can't be undone.": "Anonymize this user? Their email, password, two-factor, IP addresses and avatar are removed, along with their :details. Everything else on the account is kept. This can't be undone.",
+  "Anonymize this user? Their email, password, two-factor, IP addresses and avatar are removed. Everything else on the account is kept. This can't be undone.": "Anonymize this user? Their email, password, two-factor, IP addresses and avatar are removed. Everything else on the account is kept. This can't be undone."
 }

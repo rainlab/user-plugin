@@ -24,6 +24,10 @@ navigation:
             link: "./merge-users.md"
             description: "merging duplicate users into a single account"
         -
+            title: "Anonymize Users"
+            link: "./anonymize-users.md"
+            description: "removing personal details while keeping the user's records"
+        -
             title: "Tailor Integration"
             link: "./tailor.md"
             description: "guide on integration with Tailor"

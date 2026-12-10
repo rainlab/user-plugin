@@ -415,6 +415,97 @@ class UserModelTest extends PluginTestCase
     }
 
     //
+    // Anonymizing
+    //
+
+    public function testAnonymizeUser()
+    {
+        $user = $this->createTestUser(['email' => 'anonymize@example.tld']);
+        $user->forceFill([
+            'notes' => 'Prefers email',
+            'created_ip_address' => '1.2.3.4',
+            'last_ip_address' => '1.2.3.4',
+        ])->forceSave();
+
+        UserLog::createRecord($user->id, UserLog::TYPE_SET_EMAIL, [
+            'user_full_name' => 'Test User',
+            'old_value' => 'old@example.tld',
+            'new_value' => 'anonymize@example.tld',
+            'ip_address' => '1.2.3.4',
+        ]);
+
+        $user->anonymize();
+
+        $user = User::find($user->id);
+        $this->assertTrue($user->isAnonymized());
+        $this->assertEquals("user-{$user->id}@deleted.invalid", $user->email);
+        $this->assertEquals($user->email, $user->username);
+        $this->assertNull($user->first_name);
+        $this->assertNull($user->last_name);
+        $this->assertNull($user->notes);
+        $this->assertNull($user->created_ip_address);
+        $this->assertNull($user->last_ip_address);
+        $this->assertTrue((bool) $user->is_mail_blocked);
+        $this->assertFalse(Hash::check('ChangeMe888', $user->password));
+
+        $log = UserLog::where('user_id', $user->id)->where('type', UserLog::TYPE_SET_EMAIL)->first();
+        $this->assertNull($log->ip_address);
+        $this->assertNull($log->old_value);
+        $this->assertNull($log->new_value);
+        $this->assertNull($log->user_full_name);
+    }
+
+    public function testAnonymizeUserKeepsAttributesRemovedFromTheList()
+    {
+        $user = $this->createTestUser();
+        $user->anonymizable = array_diff($user->anonymizable, ['first_name', 'last_name']);
+        UserLog::createRecord($user->id, UserLog::TYPE_SELF_LOGIN, ['user_full_name' => 'Test User']);
+
+        $user->anonymize();
+
+        $user = User::find($user->id);
+        $this->assertEquals('Test', $user->first_name);
+        $this->assertEquals('User', $user->last_name);
+
+        $log = UserLog::where('user_id', $user->id)->where('type', UserLog::TYPE_SELF_LOGIN)->first();
+        $this->assertEquals('Test User', $log->user_full_name);
+    }
+
+    public function testAddAnonymizable()
+    {
+        $user = $this->createTestUser();
+        $user->addAnonymizable('company');
+        $user->addAnonymizable(['phone', 'zip']);
+
+        $this->assertContains('company', $user->anonymizable);
+        $this->assertContains('phone', $user->anonymizable);
+        $this->assertContains('zip', $user->anonymizable);
+    }
+
+    public function testAnonymizeUserFiresEventWithOriginalEmail()
+    {
+        $user = $this->createTestUser(['email' => 'event@example.tld']);
+
+        $eventEmail = null;
+        Event::listen('rainlab.user.anonymizeUser', function($user) use (&$eventEmail) {
+            $eventEmail = $user->email;
+        });
+
+        $user->anonymize();
+
+        $this->assertEquals('event@example.tld', $eventEmail);
+    }
+
+    public function testAnonymizeUserTwiceThrowsException()
+    {
+        $user = $this->createTestUser();
+        $user->anonymize();
+
+        $this->expectException(\ApplicationException::class);
+        $user->anonymize();
+    }
+
+    //
     // Online status
     //
 

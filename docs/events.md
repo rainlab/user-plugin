@@ -19,6 +19,7 @@ Events | Description
 **rainlab.user.canDeleteUser** | Triggered before a user is deleted. This event should return true if the user has dependencies and should be soft deleted to retain those relationships and allow the user to be restored. Otherwise, it will be deleted forever.
 **rainlab.user.getNotificationVars** | Fires when sending a user notification to enable passing more variables to the email templates. Passes the `$user` model the template will be for.
 **rainlab.user.mergeUser** | Fires when a user is being merged into another. Plugins should reassign any records owned by the merged user. See the [Merge Users](./merge-users.md) article.
+**rainlab.user.anonymizeUser** | Fires before a user's personal details are removed. Plugins should remove any personal details they store for the user. See the [Anonymize Users](./anonymize-users.md) article.
 **rainlab.user.view.extendListToolbar** | Fires when the user listing page's toolbar is rendered.
 **rainlab.user.view.extendPreviewToolbar** | Fires when the user preview page's toolbar is rendered.
 **rainlab.user.view.extendPreviewScoreboard** | Fires when the user preview page's scoreboard is rendered. The partial should return one or more `scoreboard-item` elements.
