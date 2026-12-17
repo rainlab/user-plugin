@@ -164,6 +164,68 @@ class ActionManagerTest extends PluginTestCase
     }
 
     /**
+     * testEnableTwoFactorRequiresVerifiedEmail stops someone who signed up with another
+     * person's email from locking the owner out with two factor
+     */
+    public function testEnableTwoFactorRequiresVerifiedEmail()
+    {
+        $user = ActionManager::instance()->registerUser($this->validInput());
+
+        try {
+            ActionManager::instance()->enableTwoFactor();
+            $this->fail('Two factor was enabled before the email was verified.');
+        }
+        catch (ValidationException $ex) {
+            $this->assertStringContainsString('verify your email', $ex->getMessage());
+        }
+
+        $this->assertNull($user->fresh()->two_factor_secret);
+    }
+
+    public function testEnableTwoFactorWorksOnceEmailIsVerified()
+    {
+        Event::forget('rainlab.user.activate');
+
+        $user = ActionManager::instance()->registerUser($this->validInput());
+        Auth::user()->markEmailAsVerified();
+
+        ActionManager::instance()->enableTwoFactor();
+
+        $this->assertNotNull($user->fresh()->two_factor_secret);
+    }
+
+    /**
+     * testConfirmTwoFactorRequiresVerifiedEmail covers a secret generated before verification
+     * was required, which can't be confirmed now
+     */
+    public function testConfirmTwoFactorRequiresVerifiedEmail()
+    {
+        App::instance('user.twofactor', new class extends TwoFactorManager {
+            public function __construct()
+            {
+            }
+
+            public function verify(string $secret, string $code): bool
+            {
+                return $code === '424242';
+            }
+        });
+
+        $user = ActionManager::instance()->registerUser($this->validInput());
+        Auth::user()->forceFill(['two_factor_secret' => 'TESTSECRET'])->save();
+
+        try {
+            ActionManager::instance()->confirmTwoFactor(['code' => '424242']);
+            $this->fail('Two factor was confirmed before the email was verified.');
+        }
+        catch (ValidationException $ex) {
+            $this->assertStringContainsString('verify your email', $ex->getMessage());
+        }
+
+        $this->assertNull($user->fresh()->two_factor_confirmed_at);
+    }
+
+    /**
      * startTwoFactorChallenge registers a two factor user and begins a challenge where 424242 is the valid code
      */
     protected function startTwoFactorChallenge(): User

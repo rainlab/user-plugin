@@ -52,6 +52,8 @@ Handler | Description
 **onDeleteOtherSessions** | Logs out other user sessions
 **onDeleteUser** | Deletes the user account
 
+Two-factor authentication can only be enabled once the user has verified their email address.
+
 These variables are available on the component object.
 
 Variable | Description

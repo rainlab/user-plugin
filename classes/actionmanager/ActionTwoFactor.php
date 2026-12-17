@@ -50,6 +50,8 @@ trait ActionTwoFactor
             throw new ForbiddenException;
         }
 
+        $this->assertEmailVerifiedForTwoFactor($user);
+
         $user->enableTwoFactorAuthentication();
     }
 
@@ -74,6 +76,10 @@ trait ActionTwoFactor
     {
         $user = $this->user();
         $code = array_get($input, 'code');
+
+        if ($user) {
+            $this->assertEmailVerifiedForTwoFactor($user);
+        }
 
         if (
             !$user ||
@@ -115,5 +121,19 @@ trait ActionTwoFactor
             'user_full_name' => $user->full_name,
             'is_two_factor_enabled' => false
         ]);
+    }
+
+    /**
+     * assertEmailVerifiedForTwoFactor stops two factor being set up before the email address is
+     * verified. Otherwise someone who signs up with another person's email could turn it on and
+     * lock the owner out, since resetting the password doesn't get past two factor
+     */
+    protected function assertEmailVerifiedForTwoFactor($user): void
+    {
+        if (!$user->hasVerifiedEmail()) {
+            throw new ValidationException([
+                'code' => [__('Please verify your email address before enabling two-factor authentication.')],
+            ]);
+        }
     }
 }
